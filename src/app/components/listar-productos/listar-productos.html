@@ -1,0 +1,178 @@
+<!-- Tu propio diseño con Bootstrap -->
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="titulo">Productos</h2>
+    <div class="d-flex gap-2">
+      <button class="btn btn-secondary" routerLink="/catalogo">Volver</button>
+      <button class="btn btn-primary" routerLink="/crear-producto">+ Nuevo Producto</button>
+      <button class="btn btn-outline-danger" (click)="cerrarSesion()">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <div class="table-responsive rounded-3 overflow-hidden shadow">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Categoría</th>
+          <th>Ubicación</th>
+          <th>Precio</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let producto of productos">
+          <td>{{ producto._id }}</td>
+          <td>{{ producto.nombre }}</td>
+          <td>{{ producto.categoria }}</td>
+          <td>{{ producto.ubicacion }}</td>
+          <td>${{ producto.precio }}</td>
+          <td>
+            <button
+              class="btn btn-outline-info btn-sm me-2"
+              (click)="abrirEditModal(producto)"
+              title="Gestionar Imagen"
+            >
+              <img src="/images/imageicon.png" alt="Imagen" width="32" height="32" />
+            </button>
+            <button class="btn btn-warning btn-sm me-2" (click)="abrirEditModal(producto)">
+              <img src="/images/edit.png" alt="Editar" width="32" height="32" />
+            </button>
+            <button class="btn btn-danger btn-sm" (click)="abrirDeleteModal(producto)">
+              <img src="/images/delete.png" alt="Eliminar" width="32" height="32" />
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal de Editar -->
+<div class="modal-backdrop" *ngIf="showEditModal"></div>
+<div class="modal modal-edit" *ngIf="showEditModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h5 class="modal-title">✏️ Editar Producto</h5>
+      <button type="button" class="btn-close" (click)="cerrarEditModal()"></button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="editForm">
+        <div class="mb-3">
+          <label for="edit-nombre" class="form-label fw-bold">Nombre</label>
+          <input type="text" class="form-control" id="edit-nombre" formControlName="nombre" />
+          <div
+            class="text-danger"
+            *ngIf="editForm.get('nombre')?.invalid && editForm.get('nombre')?.touched"
+          >
+            El nombre es requerido (mín. 3 caracteres)
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="edit-categoria" class="form-label fw-bold">Categoría</label>
+          <input type="text" class="form-control" id="edit-categoria" formControlName="categoria" />
+          <div
+            class="text-danger"
+            *ngIf="editForm.get('categoria')?.invalid && editForm.get('categoria')?.touched"
+          >
+            La categoría es requerida
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="edit-ubicacion" class="form-label fw-bold">Ubicación</label>
+          <input type="text" class="form-control" id="edit-ubicacion" formControlName="ubicacion" />
+          <div
+            class="text-danger"
+            *ngIf="editForm.get('ubicacion')?.invalid && editForm.get('ubicacion')?.touched"
+          >
+            La ubicación es requerida
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="edit-precio" class="form-label fw-bold">Precio</label>
+          <input
+            type="number"
+            class="form-control"
+            id="edit-precio"
+            formControlName="precio"
+            step="0.01"
+          />
+          <div
+            class="text-danger"
+            *ngIf="editForm.get('precio')?.invalid && editForm.get('precio')?.touched"
+          >
+            El precio es requerido y debe ser mayor a 0
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="edit-descripcion" class="form-label fw-bold">Descripción del Producto</label>
+          <textarea
+            class="form-control"
+            id="edit-descripcion"
+            formControlName="descripcion"
+            rows="3"
+            placeholder="Escribe una breve descripción para el catálogo..."
+          ></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label for="edit-imagen" class="form-label fw-bold">URL de la Imagen</label>
+          <input
+            type="text"
+            class="form-control"
+            id="edit-imagen"
+            formControlName="imagen"
+            placeholder="https://ejemplo.com/foto.jpg"
+          />
+          <small class="text-muted"
+            >Pega el enlace de una imagen para que aparezca en el catálogo.</small
+          >
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="cerrarEditModal()">Cancelar</button>
+      <button
+        type="button"
+        class="btn btn-success"
+        (click)="guardarEdicion()"
+        [disabled]="!editForm.valid"
+      >
+        Guardar Cambios
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Confirmar Eliminación -->
+<div class="modal-backdrop" *ngIf="showDeleteModal"></div>
+<div class="modal modal-delete" *ngIf="showDeleteModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h5 class="modal-title">⚠️ Confirmar Eliminación</h5>
+      <button type="button" class="btn-close" (click)="cerrarDeleteModal()"></button>
+    </div>
+    <div class="modal-body">
+      <p>
+        ¿Estás seguro que deseas eliminar el producto
+        <strong>{{ productoSeleccionado?.nombre }}</strong
+        >?
+      </p>
+      <p class="text-muted">Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="cerrarDeleteModal()">
+        Cancelar
+      </button>
+      <button type="button" class="btn btn-danger" (click)="confirmarEliminar()">
+        Sí, Eliminar
+      </button>
+    </div>
+  </div>
+</div>
